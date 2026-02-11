@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy New Year ✨</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Georgia", serif;
+  background: #000;
+}
+
+/* ================= SKY & STARS ================= */
+.sky {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle at bottom, #0b1026, #000 75%);
+  z-index: 0;
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.stars.far {
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.35), transparent),
+    radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,.3), transparent),
+    radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.3), transparent);
+  background-size: 320px 320px;
+  animation: twinkleFar 14s infinite alternate;
+}
+
+.stars.mid {
+  background-image:
+    radial-gradient(2px 2px at 20% 60%, rgba(255,255,255,.55), transparent),
+    radial-gradient(2px 2px at 80% 30%, rgba(255,255,255,.6), transparent),
+    radial-gradient(2px 2px at 50% 90%, rgba(255,255,255,.5), transparent);
+  background-size: 220px 220px;
+  animation: twinkleMid 9s infinite alternate;
+}
+
+.stars.near {
+  background-image:
+    radial-gradient(3px 3px at 30% 40%, rgba(255,255,255,.9), transparent),
+    radial-gradient(3px 3px at 65% 25%, rgba(255,255,255,.85), transparent),
+    radial-gradient(3px 3px at 80% 70%, rgba(255,255,255,.9), transparent);
+  background-size: 160px 160px;
+  animation: twinkleNear 6s infinite alternate;
+}
+
+@keyframes twinkleFar { from {opacity:.3;} to {opacity:.7;} }
+@keyframes twinkleMid { from {opacity:.4;} to {opacity:1;} }
+@keyframes twinkleNear { from {opacity:.6;} to {opacity:1;} }
+
+/* ================= FIREWORK CANVAS ================= */
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+}
+
+/* ================= CENTER TEXT ================= */
+.container {
+  position: relative;
+  z-index: 5;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+}
+
+h1 {
+  font-weight: normal;
+  letter-spacing: 4px;
+  line-height: 1.4;
+  color: #fff6d5;
+  opacity: 0;
+  animation: textIn 4s ease forwards, glowPulse 4s ease-in-out infinite alternate;
+  text-shadow:
+    0 0 10px rgba(255,230,180,.6),
+    0 0 30px rgba(255,200,120,.4),
+    0 0 70px rgba(255,200,120,.25);
+}
+
+@keyframes textIn {
+  to { opacity: 1; }
+}
+
+@keyframes glowPulse {
+  from {
+    text-shadow:
+      0 0 10px rgba(255,230,180,.4),
+      0 0 30px rgba(255,200,120,.25),
+      0 0 60px rgba(255,200,120,.15);
+  }
+  to {
+    text-shadow:
+      0 0 20px rgba(255,240,200,.85),
+      0 0 50px rgba(255,220,150,.6),
+      0 0 100px rgba(255,220,150,.4);
+  }
+}
+
+/* ================= TAP HINT ================= */
+#tapHint {
+  margin-top: 18px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: rgba(255,230,180,.7);opacity: 0;
+  animation: fadeHint 3s ease forwards;
+  animation-delay: 2.5s;
+}
+
+@keyframes fadeHint {
+  to { opacity: 1; }
+}
+
+/* ================= CITY ================= */
+.city {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  height: 26vh;
+  z-index: 6;
+}
+
+.city rect {
+  fill: #020202;
+  stroke: rgba(255,220,120,.15);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 10px rgba(255,200,120,.15));
+}
+</style>
+</head>
+
+<body>
+
+<!-- SKY -->
+<div class="sky">
+  <div class="stars far"></div>
+  <div class="stars mid"></div>
+  <div class="stars near"></div>
+</div>
+
+<!-- FIREWORKS -->
+<canvas id="fireworks"></canvas>
+
+<!-- TEXT -->
+<div class="container">
+  <h1>HAPPY NEW YEAR,<br>MY STAR ✨</h1>
+  <div id="tapHint">🔊 Chạm để bật nhạc</div>
+</div>
+
+<!-- CITY -->
+<svg class="city" viewBox="0 0 1200 300" preserveAspectRatio="none">
+  <rect x="0" y="180" width="90" height="120"/>
+  <rect x="110" y="140" width="110" height="160"/>
+  <rect x="250" y="90" width="150" height="210"/>
+  <rect x="430" y="160" width="120" height="140"/>
+  <rect x="580" y="120" width="170" height="180"/>
+  <rect x="780" y="80" width="140" height="220"/>
+  <rect x="950" y="150" width="160" height="150"/>
+</svg>
+
+<!-- AUDIO -->
+<audio id="bgm" loop>
+  <source src="HPNY.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* ================= FIREWORKS (GIỮ NGUYÊN LOGIC ĐẸP) ================= */
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+resize();
+window.addEventListener("resize", resize);
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+const COLORS = [
+  [255,215,120],
+  [255,120,120],
+  [120,180,255],
+  [180,120,255],
+  [120,255,200],
+  [255,170,220]
+];
+
+let fireworks = [];
+
+function launchFirework() {
+  fireworks.push({
+    x: Math.random() * canvas.width,
+    y: canvas.height,
+    targetY: Math.random() * canvas.height * 0.45 + 120,
+    speed: 5 + Math.random() * 2,
+    exploded: false,
+    particles: [],
+    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+  });
+}
+
+function explode(fw) {
+  const rings = 2 + Math.floor(Math.random() * 2);
+  for (let r = 0; r < rings; r++) {
+    const col = COLORS[Math.floor(Math.random() * COLORS.length)];
+    for (let i = 0; i < 50; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 2.5 + 1 + r;
+      fw.particles.push({
+        x: fw.x,
+        y: fw.y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 90 + r * 15,
+        color: col
+      });
+    }
+  }
+}
+
+function update() {
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  fireworks.forEach((fw, i) => {
+    if (!fw.exploded) {
+      fw.y -= fw.speed;
+      ctx.fillStyle = `rgba(${fw.color[0]},${fw.color[1]},${fw.color[2]},0.9)`;
+      ctx.beginPath();
+      ctx.arc(fw.x, fw.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (fw.y <= fw.targetY) {
+        fw.exploded = true;explode(fw);
+      }
+    } else {
+      fw.particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        ctx.fillStyle = `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${p.life / 120})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      fw.particles = fw.particles.filter(p => p.life > 0);
+      if (fw.particles.length === 0) fireworks.splice(i, 1);
+    }
+  });
+
+  requestAnimationFrame(update);
+}
+
+setInterval(() => {
+  launchFirework();
+  if (Math.random() > 0.6) launchFirework();
+}, 1000);
+
+update();
+
+/* ================= MUSIC ================= */
+const audio = document.getElementById("bgm");
+let musicStarted = false;
+
+document.addEventListener("click", () => {
+  if (!musicStarted) {
+    musicStarted = true;
+    audio.volume = 0;
+    audio.play();
+
+    let vol = 0;
+    const fade = setInterval(() => {
+      vol += 0.02;
+      audio.volume = Math.min(vol, 0.6);
+      if (vol >= 0.6) clearInterval(fade);
+    }, 100);
+
+    const hint = document.getElementById("tapHint");
+    if (hint) hint.style.display = "none";
+  }
+});
+</script>
+
+</body>
+</html>
