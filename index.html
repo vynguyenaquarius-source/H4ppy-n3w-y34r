@@ -1,299 +1,231 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Happy New Year ✨</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy New Year</title>
 
 <style>
-html, body {
-  margin: 0;
-  padding: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  font-family: "Georgia", serif;
-  background: #000;
+html,body{
+  margin:0;
+  padding:0;
+  background:black;
+  overflow:hidden;
+  font-family:Arial, sans-serif;
 }
 
-/* ================= SKY & STARS ================= */
-.sky {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at bottom, #0b1026, #000 75%);
-  z-index: 0;
+canvas{
+  position:fixed;
+  top:0;
+  left:0;
 }
 
-.stars {
-  position: absolute;
-  inset: 0;
-  background-repeat: repeat;
-}
-
-.stars.far {
-  background-image:
-    radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,.35), transparent),
-    radial-gradient(1px 1px at 70% 40%, rgba(255,255,255,.3), transparent),
-    radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,.3), transparent);
-  background-size: 320px 320px;
-  animation: twinkleFar 14s infinite alternate;
-}
-
-.stars.mid {
-  background-image:
-    radial-gradient(2px 2px at 20% 60%, rgba(255,255,255,.55), transparent),
-    radial-gradient(2px 2px at 80% 30%, rgba(255,255,255,.6), transparent),
-    radial-gradient(2px 2px at 50% 90%, rgba(255,255,255,.5), transparent);
-  background-size: 220px 220px;
-  animation: twinkleMid 9s infinite alternate;
-}
-
-.stars.near {
-  background-image:
-    radial-gradient(3px 3px at 30% 40%, rgba(255,255,255,.9), transparent),
-    radial-gradient(3px 3px at 65% 25%, rgba(255,255,255,.85), transparent),
-    radial-gradient(3px 3px at 80% 70%, rgba(255,255,255,.9), transparent);
-  background-size: 160px 160px;
-  animation: twinkleNear 6s infinite alternate;
-}
-
-@keyframes twinkleFar { from {opacity:.3;} to {opacity:.7;} }
-@keyframes twinkleMid { from {opacity:.4;} to {opacity:1;} }
-@keyframes twinkleNear { from {opacity:.6;} to {opacity:1;} }
-
-/* ================= FIREWORK CANVAS ================= */
-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-}
-
-/* ================= CENTER TEXT ================= */
-.container {
-  position: relative;
-  z-index: 5;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-  pointer-events: none;
-}
-
-h1 {
-  font-weight: normal;
-  letter-spacing: 4px;
-  line-height: 1.4;
-  color: #fff6d5;
-  opacity: 0;
-  animation: textIn 4s ease forwards, glowPulse 4s ease-in-out infinite alternate;
+.text{
+  position:absolute;
+  top:30%;
+  width:100%;
+  text-align:center;
+  font-size:5vw;
+  font-weight:bold;
+  color:white;
   text-shadow:
-    0 0 10px rgba(255,230,180,.6),
-    0 0 30px rgba(255,200,120,.4),
-    0 0 70px rgba(255,200,120,.25);
+    0 0 10px #fff,
+    0 0 30px #ff00ff,
+    0 0 60px #00ffff;
+  z-index:10;
 }
 
-@keyframes textIn {
-  to { opacity: 1; }
-}
-
-@keyframes glowPulse {
-  from {
-    text-shadow:
-      0 0 10px rgba(255,230,180,.4),
-      0 0 30px rgba(255,200,120,.25),
-      0 0 60px rgba(255,200,120,.15);
-  }
-  to {
-    text-shadow:
-      0 0 20px rgba(255,240,200,.85),
-      0 0 50px rgba(255,220,150,.6),
-      0 0 100px rgba(255,220,150,.4);
-  }
-}
-
-/* ================= TAP HINT ================= */
-#tapHint {
-  margin-top: 18px;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: rgba(255,230,180,.7);opacity: 0;
-  animation: fadeHint 3s ease forwards;
-  animation-delay: 2.5s;
-}
-
-@keyframes fadeHint {
-  to { opacity: 1; }
-}
-
-/* ================= CITY ================= */
-.city {
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  height: 26vh;
-  z-index: 6;
-}
-
-.city rect {
-  fill: #020202;
-  stroke: rgba(255,220,120,.15);
-  stroke-width: 2;
-  filter: drop-shadow(0 0 10px rgba(255,200,120,.15));
+.hint{
+  position:absolute;
+  bottom:5%;
+  width:100%;
+  text-align:center;
+  font-size:14px;
+  color:white;
+  opacity:0.6;
 }
 </style>
 </head>
 
 <body>
 
-<!-- SKY -->
-<div class="sky">
-  <div class="stars far"></div>
-  <div class="stars mid"></div>
-  <div class="stars near"></div>
+<div class="text">
+HAPPY NEW YEAR<br>MY STAR ✨
 </div>
 
-<!-- FIREWORKS -->
-<canvas id="fireworks"></canvas>
+<div class="hint">✨ Chạm màn hình để bật nhạc ✨</div>
 
-<!-- TEXT -->
-<div class="container">
-  <h1>HAPPY NEW YEAR,<br>MY STAR ✨</h1>
-  <div id="tapHint">🔊 Chạm để bật nhạc</div>
-</div>
-
-<!-- CITY -->
-<svg class="city" viewBox="0 0 1200 300" preserveAspectRatio="none">
-  <rect x="0" y="180" width="90" height="120"/>
-  <rect x="110" y="140" width="110" height="160"/>
-  <rect x="250" y="90" width="150" height="210"/>
-  <rect x="430" y="160" width="120" height="140"/>
-  <rect x="580" y="120" width="170" height="180"/>
-  <rect x="780" y="80" width="140" height="220"/>
-  <rect x="950" y="150" width="160" height="150"/>
-</svg>
-
-<!-- AUDIO -->
-<audio id="bgm" loop>
-  <source src="HPNY.mp3" type="audio/mpeg">
-</audio>
+<audio id="music" src="HPNY.mp3"></audio>
+<canvas id="canvas"></canvas>
 
 <script>
-/* ================= FIREWORKS (GIỮ NGUYÊN LOGIC ĐẸP) ================= */
-const canvas = document.getElementById("fireworks");
+const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
+const music = document.getElementById("music");
+
+let w,h;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+  createBuildings();
+}
+window.addEventListener("resize",resize);
 resize();
-window.addEventListener("resize", resize);
 
-function resize() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-}
+/* PLAY MUSIC */
+document.body.addEventListener("click",()=>{
+  music.play();
+},{once:true});
 
-const COLORS = [
-  [255,215,120],
-  [255,120,120],
-  [120,180,255],
-  [180,120,255],
-  [120,255,200],
-  [255,170,220]
-];
-
-let fireworks = [];
-
-function launchFirework() {
-  fireworks.push({
-    x: Math.random() * canvas.width,
-    y: canvas.height,
-    targetY: Math.random() * canvas.height * 0.45 + 120,
-    speed: 5 + Math.random() * 2,
-    exploded: false,
-    particles: [],
-    color: COLORS[Math.floor(Math.random() * COLORS.length)]
+/* STARS */
+let stars=[];
+for(let i=0;i<200;i++){
+  stars.push({
+    x:Math.random()*w,
+    y:Math.random()*h,
+    size:Math.random()*2,
+    alpha:Math.random(),
+    speed:(Math.random()*0.02)+0.005
   });
 }
 
-function explode(fw) {
-  const rings = 2 + Math.floor(Math.random() * 2);
-  for (let r = 0; r < rings; r++) {
-    const col = COLORS[Math.floor(Math.random() * COLORS.length)];
-    for (let i = 0; i < 50; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = Math.random() * 2.5 + 1 + r;
-      fw.particles.push({
-        x: fw.x,
-        y: fw.y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        life: 90 + r * 15,
-        color: col
-      });
-    }
-  }
-}
+/* BUILDINGS (STATIC) */
+let buildings=[];
 
-function update() {
-  ctx.fillStyle = "rgba(0,0,0,0.25)";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+function createBuildings(){
+  buildings=[];
+  let base=h*0.8;
+  let x=0;
 
-  fireworks.forEach((fw, i) => {
-    if (!fw.exploded) {
-      fw.y -= fw.speed;
-      ctx.fillStyle = `rgba(${fw.color[0]},${fw.color[1]},${fw.color[2]},0.9)`;
-      ctx.beginPath();
-      ctx.arc(fw.x, fw.y, 2, 0, Math.PI * 2);
-      ctx.fill();
+  while(x<w){
+    let bw=50+Math.random()*60;
+    let bh=100+Math.random()*150;
 
-      if (fw.y <= fw.targetY) {
-        fw.exploded = true;explode(fw);
+    let windows=[];
+    for(let wy=base-bh+15; wy<base-15; wy+=22){
+      for(let wx=x+10; wx<x+bw-10; wx+=20){
+        windows.push({
+          x:wx,
+          y:wy,
+          on:Math.random()>0.5,
+          blink:0.01+Math.random()*0.02
+        });
       }
-    } else {
-      fw.particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life--;
-        ctx.fillStyle = `rgba(${p.color[0]},${p.color[1]},${p.color[2]},${p.life / 120})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      fw.particles = fw.particles.filter(p => p.life > 0);
-      if (fw.particles.length === 0) fireworks.splice(i, 1);
+    }
+
+    buildings.push({x,y:base-bh,w:bw,h:bh,windows});
+    x+=bw+15;
+  }
+}
+
+function drawBuildings(){
+  let base=h*0.8;
+
+  ctx.fillStyle="#0d1325";
+  ctx.fillRect(0,base,w,h-base);
+
+  buildings.forEach(b=>{
+    ctx.fillStyle="#111a33";
+    ctx.fillRect(b.x,b.y,b.w,b.h);
+
+    ctx.strokeStyle="white";
+    ctx.strokeRect(b.x,b.y,b.w,b.h);
+
+    b.windows.forEach(win=>{
+      if(Math.random()<win.blink){
+        win.on=!win.on;
+      }
+      if(win.on){
+        ctx.fillStyle="white";
+        ctx.fillRect(win.x,win.y,6,10);
+      }
+    });
+  });
+}
+
+/* FIREWORKS */
+let rockets=[];
+let particles=[];
+let colors=["#ff0043","#14fc56","#1e90ff","#ffae00","#ff00ff","#00ffff"];
+
+function launch(){
+  rockets.push({
+    x:Math.random()*w,
+    y:h*0.8,
+    target:h*(0.2+Math.random()*0.4),
+    speed:6,
+    color:colors[Math.floor(Math.random()*colors.length)]
+  });
+}
+setInterval(launch,900);
+
+function explode(x,y,color){
+  for(let i=0;i<120;i++){
+    particles.push({
+      x,y,
+      angle:Math.random()*Math.PI*2,
+      speed:Math.random()*5+2,
+      alpha:1,
+      color,
+      gravity:0.06
+    });
+  }
+}
+
+function animate(){
+  ctx.fillStyle="rgba(0,0,0,0.3)";
+  ctx.fillRect(0,0,w,h);
+
+  /* stars */
+  stars.forEach(s=>{
+    s.alpha+=s.speed;
+    if(s.alpha>=1||s.alpha<=0) s.speed*=-1;
+    ctx.globalAlpha=s.alpha;
+    ctx.fillStyle="white";
+    ctx.beginPath();
+    ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+    ctx.fill();
+  });
+  ctx.globalAlpha=1;
+
+  /* rockets */
+  rockets.forEach((r,i)=>{
+    r.y-=r.speed;
+    ctx.fillStyle=r.color;
+    ctx.beginPath();
+    ctx.arc(r.x,r.y,3,0,Math.PI*2);
+    ctx.fill();
+
+    if(r.y<=r.target){
+      explode(r.x,r.y,r.color);
+      rockets.splice(i,1);
     }
   });
 
-  requestAnimationFrame(update);
+  /* particles falling */
+  particles.forEach((p,i)=>{
+    p.x+=Math.cos(p.angle)*p.speed;
+    p.y+=Math.sin(p.angle)*p.speed;
+    p.speed*=0.97;
+    p.y+=p.gravity*8;
+    p.alpha-=0.01;
+
+    ctx.globalAlpha=p.alpha;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,2,0,Math.PI*2);
+    ctx.fill();
+
+    if(p.alpha<=0) particles.splice(i,1);
+  });
+  ctx.globalAlpha=1;
+
+  drawBuildings();
+  requestAnimationFrame(animate);
 }
 
-setInterval(() => {
-  launchFirework();
-  if (Math.random() > 0.6) launchFirework();
-}, 1000);
-
-update();
-
-/* ================= MUSIC ================= */
-const audio = document.getElementById("bgm");
-let musicStarted = false;
-
-document.addEventListener("click", () => {
-  if (!musicStarted) {
-    musicStarted = true;
-    audio.volume = 0;
-    audio.play();
-
-    let vol = 0;
-    const fade = setInterval(() => {
-      vol += 0.02;
-      audio.volume = Math.min(vol, 0.6);
-      if (vol >= 0.6) clearInterval(fade);
-    }, 100);
-
-    const hint = document.getElementById("tapHint");
-    if (hint) hint.style.display = "none";
-  }
-});
+animate();
 </script>
 
 </body>
